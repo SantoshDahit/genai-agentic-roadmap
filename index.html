@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generative → Agentic AI Roadmap</title>
+<style>
+:root{
+  color-scheme: light;
+  --surface-1:#fcfcfb; --page:#f9f9f7;
+  --text-primary:#0b0b0b; --text-secondary:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --baseline:#c3c2b7; --border:rgba(11,11,11,0.10);
+  --gen:#2a78d6; --agentic:#eb6834; --found:#1baf7a;
+  --good:#0ca30c; --warning:#fab219;
+  --track:#e8e7e1;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --surface-1:#1a1a19; --page:#0d0d0d;
+    --text-primary:#ffffff; --text-secondary:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,0.10);
+    --gen:#3987e5; --agentic:#d95926; --found:#199e70;
+    --track:#2c2c2a;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --surface-1:#1a1a19; --page:#0d0d0d;
+  --text-primary:#ffffff; --text-secondary:#c3c2b7; --muted:#898781;
+  --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,0.10);
+  --gen:#3987e5; --agentic:#d95926; --found:#199e70;
+  --track:#2c2c2a;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; padding:0;
+  background:var(--page); color:var(--text-primary);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:15px; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:940px;margin:0 auto;padding:32px 20px 80px}
+
+/* ---------- header ---------- */
+header{margin-bottom:28px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-size:30px;line-height:1.2;margin:8px 0 6px;font-weight:650;letter-spacing:-0.02em}
+.sub{color:var(--text-secondary);font-size:15px;margin:0;max-width:62ch}
+.themebtn{
+  position:absolute;top:24px;right:20px;
+  background:var(--surface-1);color:var(--text-secondary);
+  border:1px solid var(--border);border-radius:8px;
+  padding:6px 12px;font-size:12px;font-family:inherit;cursor:pointer;
+}
+.themebtn:hover{color:var(--text-primary)}
+
+/* ---------- stat tiles ---------- */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:24px 0}
+.tile{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.tile .k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tile .v{font-size:26px;font-weight:650;letter-spacing:-0.02em;margin-top:2px}
+.tile .n{font-size:12px;color:var(--text-secondary)}
+
+/* ---------- overall progress ---------- */
+.overall{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:24px}
+.overall-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.overall-top strong{font-size:15px;font-weight:600}
+.overall-top span{font-size:13px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.track{height:10px;background:var(--track);border-radius:5px;overflow:hidden}
+.track > i{display:block;height:100%;background:var(--gen);border-radius:5px;width:0;transition:width .25s ease}
+
+/* ---------- timeline chart ---------- */
+.chart{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:24px}
+.chart h2{font-size:14px;font-weight:650;margin:0 0 3px}
+.chart .cap{font-size:12.5px;color:var(--text-secondary);margin:0 0 16px}
+.bars{display:flex;gap:2px;height:34px;margin-bottom:8px}
+.bars > div{
+  border-radius:2px;position:relative;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:#fff;cursor:default;
+}
+.bars > div:first-child{border-radius:4px 2px 2px 4px}
+.bars > div:last-child{border-radius:2px 4px 4px 2px}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);
+  font-variant-numeric:tabular-nums;border-top:1px solid var(--grid);padding-top:6px}
+
+/* ---------- legend ---------- */
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;padding-top:14px;border-top:1px solid var(--grid)}
+.lg{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text-secondary)}
+.dot{width:11px;height:11px;border-radius:3px;flex:none}
+
+/* ---------- callout ---------- */
+.callout{border:1px solid var(--border);border-left:3px solid var(--warning);
+  background:var(--surface-1);border-radius:8px;padding:14px 16px;margin-bottom:24px}
+.callout h3{margin:0 0 6px;font-size:13.5px;font-weight:650}
+.callout p{margin:0 0 8px;font-size:13.5px;color:var(--text-secondary)}
+.callout ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:var(--text-secondary)}
+.callout li{margin-bottom:3px}
+.callout:last-child{margin-bottom:0}
+
+/* ---------- phase cards ---------- */
+.phase{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;
+  margin-bottom:12px;overflow:hidden}
+.phase.done{opacity:.72}
+.phead{display:flex;align-items:center;gap:14px;padding:15px 18px;cursor:pointer;user-select:none}
+.phead:hover{background:rgba(128,128,128,.05)}
+.pnum{
+  width:34px;height:34px;flex:none;border-radius:8px;display:grid;place-items:center;
+  font-size:13px;font-weight:700;color:#fff;
+}
+.pmeta{flex:1;min-width:0}
+.ptitle{font-size:15.5px;font-weight:620;letter-spacing:-0.01em}
+.psub{font-size:12.5px;color:var(--text-secondary);margin-top:1px}
+.badge{
+  font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:3px 7px;border-radius:4px;color:#fff;white-space:nowrap;flex:none;
+}
+.pcount{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none;min-width:38px;text-align:right}
+.chev{color:var(--muted);flex:none;transition:transform .18s ease;font-size:12px}
+.phase.open .chev{transform:rotate(90deg)}
+.pbar{height:3px;background:var(--track)}
+.pbar > i{display:block;height:100%;width:0;transition:width .22s ease}
+
+.pbody{display:none;padding:4px 18px 20px 18px;border-top:1px solid var(--grid)}
+.phase.open .pbody{display:block}
+.why{font-size:13.5px;color:var(--text-secondary);margin:14px 0 14px;padding-left:11px;border-left:2px solid var(--grid)}
+
+.grp{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+  font-weight:700;margin:16px 0 8px}
+ul.items{list-style:none;margin:0;padding:0}
+ul.items li{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font-size:14px}
+ul.items input{margin:3px 0 0;flex:none;width:15px;height:15px;cursor:pointer;accent-color:var(--gen)}
+ul.items label{cursor:pointer;flex:1}
+ul.items li.checked label{color:var(--muted);text-decoration:line-through}
+.star{color:var(--warning);font-weight:700}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;
+  background:var(--track);border-radius:4px;padding:1px 5px}
+.vid{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;
+  border:1px solid var(--border);border-radius:4px;padding:0 5px;margin-left:6px;white-space:nowrap}
+
+/* resources */
+ul.res{list-style:none;margin:0;padding:0}
+ul.res li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--grid)}
+ul.res li:first-child{border-top:0}
+ul.res li.hl{background:rgba(250,178,25,.07);border-radius:6px;padding:8px 10px;margin:2px -10px}
+.lang{
+  font-size:9.5px;font-weight:800;letter-spacing:.05em;flex:none;
+  min-width:34px;text-align:center;padding:3px 0;border-radius:4px;margin-top:1px;
+  background:var(--track);color:var(--text-secondary);
+}
+.lang.l-HI{background:#4a3aa7;color:#fff}
+.lang.l-EN{background:var(--track);color:var(--text-secondary)}
+.lang.l-DOC,.lang.l-BLOG{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.rbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.rtopic{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted);font-weight:700;margin-bottom:1px}
+ul.res a{color:var(--gen);text-decoration:none;font-size:13.5px;font-weight:550;line-height:1.35}
+ul.res a:hover{text-decoration:underline}
+.src{font-size:11.5px;color:var(--muted)}
+.rnote{font-size:12.5px;color:var(--text-secondary);margin-top:2px}
+
+.box{border-radius:8px;padding:12px 14px;margin-top:14px;font-size:13.5px;border:1px solid var(--border)}
+.box .bt{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;
+  color:var(--muted);margin-bottom:4px}
+.box.proj{border-left:3px solid var(--good)}
+.box.chk{border-left:3px solid var(--warning)}
+.box p{margin:0;color:var(--text-secondary)}
+.box strong{color:var(--text-primary);font-weight:620}
+
+/* ---------- save bar ---------- */
+.save{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;
+  padding:14px 16px;margin-top:24px}
+.save h3{margin:0 0 4px;font-size:13.5px;font-weight:650}
+.save p{margin:0 0 10px;font-size:12.5px;color:var(--text-secondary)}
+.saverow{display:flex;gap:8px;flex-wrap:wrap}
+.save input{
+  flex:1;min-width:180px;background:var(--page);color:var(--text-primary);
+  border:1px solid var(--border);border-radius:7px;padding:7px 10px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;
+}
+.save button{
+  background:var(--gen);color:#fff;border:0;border-radius:7px;padding:7px 14px;
+  font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer;
+}
+.save button.ghost{background:transparent;color:var(--text-secondary);border:1px solid var(--border)}
+.save button.danger:hover{color:#d03b3b;border-color:#d03b3b}
+.save button:hover{opacity:.9}
+.msg{font-size:12px;color:var(--good);margin-top:8px;min-height:15px}
+.pill{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  padding:2px 7px;border-radius:4px;margin-left:6px;vertical-align:1px;
+  background:var(--track);color:var(--text-secondary)}
+.pill.on{background:var(--good);color:#fff}
+.pill.off{background:#d03b3b;color:#fff}
+.warnrow{font-size:12.5px;color:var(--text-secondary);background:var(--page);
+  border:1px solid var(--border);border-left:3px solid var(--warning);
+  border-radius:7px;padding:9px 12px;margin-bottom:10px}
+.warnrow strong{color:var(--text-primary)}
+
+footer{margin-top:32px;padding-top:18px;border-top:1px solid var(--grid);
+  font-size:12.5px;color:var(--muted)}
+footer a{color:var(--text-secondary)}
+
+@media (max-width:600px){
+  h1{font-size:24px}
+  .bars > div{font-size:0}
+  .phead{gap:10px;padding:13px 14px}
+  .badge{display:none}
+}
+</style>
+</head>
+<body>
+<button class="themebtn" onclick="toggleTheme()">◐ theme</button>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Learning plan · Santosh · KAYPLE</div>
+  <h1>Generative AI → Agentic AI</h1>
+  <p class="sub">A staged path from beginner coder to shipping a working appointment-booking agent.
+  Built around the CampusX <em>Generative AI using LangChain</em> playlist, with the parts that
+  playlist doesn't cover filled in. Paced for 5–8 hours a week.</p>
+</header>
+
+<div class="tiles" id="tiles"></div>
+
+<div class="overall">
+  <div class="overall-top">
+    <strong>Overall progress</strong>
+    <span id="ovtext">0 / 0 steps</span>
+  </div>
+  <div class="track"><i id="ovbar"></i></div>
+</div>
+
+<div class="chart">
+  <h2>Where the time goes</h2>
+  <p class="cap">Each block is one phase, sized by its share of the ~54 weeks. Colour marks what kind of skill it is.</p>
+  <div class="bars" id="bars"></div>
+  <div class="axis"><span>Week 1</span><span>Week 27</span><span>Week 54</span></div>
+  <div class="legend">
+    <div class="lg"><span class="dot" style="background:var(--found)"></span>Foundation — plain software skill</div>
+    <div class="lg"><span class="dot" style="background:var(--gen)"></span>Generative AI — the model itself</div>
+    <div class="lg"><span class="dot" style="background:var(--agentic)"></span>Agentic AI — the system around it</div>
+  </div>
+</div>
+
+<div class="callout">
+  <h3>What the playlist gives you — and what it doesn't</h3>
+  <p>The CampusX playlist is a good spine. It covers Phases 1–2 well and gets you partway into Phase 3.
+  That's roughly <strong>a third</strong> of what the booking agent actually needs.</p>
+  <p style="margin-bottom:4px"><strong>Not covered anywhere in it:</strong></p>
+  <ul>
+    <li>Python itself — the playlist assumes you already write it</li>
+    <li>Writing the agent loop by hand (it goes straight to the framework)</li>
+    <li>FastAPI, databases, deployment — where your agent will actually live</li>
+    <li>Idempotency, race conditions, timezones — what breaks a booking bot</li>
+    <li>Tracing, evals, prompt-injection defence, cost caps</li>
+  </ul>
+</div>
+
+<div class="callout" style="border-left-color:#4a3aa7">
+  <h3>About language</h3>
+  <p><strong>Hindi carries you through Phase 4</strong> &mdash; more than half this roadmap in your stronger
+  language. Between them, five channels cover almost everything: <em>CodeWithHarry</em> (Python, Git, SQL,
+  FastAPI), <em>CampusX</em> (LangChain, Pydantic, agents, LangGraph), <em>Krish Naik Hindi</em> (GenAI, RAG),
+  <em>iNeuron Tech Hindi</em> (concepts) and <em>MPrashant</em> (PostgreSQL, Docker).</p>
+  <p><strong>English is unavoidable for Phases 5&ndash;6</strong>, and for a few gaps earlier &mdash; reading
+  tracebacks, <code>async</code>, and the <code>requests</code> library. The consolation is that this material
+  is mostly documentation and runnable code rather than lecture, which is far easier in a second language
+  than following someone talking fast.</p>
+  <p style="margin-bottom:0"><strong>A tactic that works:</strong> watch the Hindi video first to get the
+  concept, then read the English docs for the exact API. You already know what you're looking at by then,
+  so the English stops being a barrier and becomes a reference.</p>
+</div>
+
+<div id="phases"></div>
+
+<div class="save">
+  <h3>Save your progress</h3>
+  <p>Artifacts can't use browser storage, so this page keeps progress only while it's open.
+  Copy the code below and keep it somewhere &mdash; paste it back in later to restore your checkmarks.
+  <em>(The Vercel-ready version saves automatically.)</em></p>
+  <div class="saverow">
+    <input id="code" placeholder="your progress code appears here" spellcheck="false">
+    <button onclick="genCode()">Copy code</button>
+    <button class="ghost" onclick="loadCode()">Restore</button>
+    <button class="ghost danger" onclick="resetAll()">Reset</button>
+  </div>
+  <div class="msg" id="msg"></div>
+</div>
+
+<footer>
+  Playlist: <a href="https://www.youtube.com/playlist?list=PLKnIA16_RmvaTbihpo4MtzVm4XOQa0ER0" target="_blank" rel="noopener">Generative AI using LangChain — CampusX</a>.
+  Week estimates assume ~6.5 hrs/week and are honest rather than motivating — moving faster is fine, but don't skip Phase 0 or the hand-written loop in Phase 3.
+</footer>
+
+</div>
+
+<script>
+const PHASES = [
+{
+  n:0, title:"Python Foundations", type:"found", weeks:10, hrs:65,
+  sub:"Before the playlist makes any sense",
+  why:"The playlist opens with LangChain code and never teaches Python. Starting there as a beginner means copying code you can't debug. Ten weeks here saves you six months of confusion later.",
+  groups:[
+    {name:"Language basics", items:[
+      "Variables, types, conditionals, loops",
+      "Functions — arguments, returns, why they exist",
+      "Lists and dictionaries (a dict IS JSON — this matters later)",
+      "Classes and objects — LangChain is object-heavy",
+      "try / except — you will live inside this"
+    ]},
+    {name:"Working like a developer", items:[
+      "Reading a traceback and finding the real line",
+      "pip, virtual environments (venv), requirements.txt",
+      "Reading and writing files, and JSON",
+      "The <code>requests</code> library — calling any HTTP API",
+      "Git and GitHub — commit, push, clone",
+      "<code>.env</code> files, and never committing a secret"
+    ]}
+  ],
+  proj:"<strong>CLI weather app.</strong> Takes a city name, calls a free weather API, handles a typo'd city without crashing, saves lookup history to a JSON file.",
+  chk:"Can you read an error message you've never seen before and fix it without asking anyone?"
+},
+{
+  n:1, title:"Generative AI core + LangChain", type:"gen", weeks:7, hrs:45,
+  sub:"Playlist videos 1–9 · your first chatbot",
+  why:"This is generative AI proper: text in, text out. One model call, no actions. Everything here is about controlling what comes back.",
+  groups:[
+    {name:"From the playlist", items:[
+      "What GenAI and LLMs actually are|V1–2",
+      "Intro to LangChain + its components|V2",
+      "LangChain Models — chat models, embeddings, temperature|V3",
+      "Prompts — templates, few-shot, system vs user|V4",
+      "★ Structured Output — the most important video in the whole playlist|V5",
+      "Output Parsers|V6",
+      "Chains|V7",
+      "Runnables / LCEL, parts 1 and 2|V8–9"
+    ]},
+    {name:"Fill the gaps yourself", items:[
+      "Get an API key; understand tokens and what a call costs",
+      "Set a hard spend limit on your account before you experiment",
+      "Build a simple Streamlit UI so it stops being a terminal toy"
+    ]}
+  ],
+  proj:"<strong>Your chatbot.</strong> CLI first, then a Streamlit front end. Conversation history held in a list and passed back each turn.",
+  chk:"Can you make the model return valid JSON matching a schema you defined — correctly, ten times out of ten? Tool calling later is this exact skill."
+},
+{
+  n:2, title:"RAG — the information bot", type:"gen", weeks:7, hrs:45,
+  sub:"Playlist videos 10–17 · answering from your own documents",
+  why:"Still generative — one retrieval, then one generation, on a fixed path. But this is the most commercially useful thing on the roadmap and the second of your three project ideas.",
+  groups:[
+    {name:"From the playlist", items:[
+      "Document loaders|V10",
+      "Text splitters — chunk size and overlap|V11",
+      "Vector stores and embeddings (FAISS / Chroma)|V12",
+      "Retrievers|V13",
+      "How RAG actually works|V14",
+      "YouTube chatbot — full RAG build|V15"
+    ]},
+    {name:"Fill the gaps yourself", items:[
+      "Why RAG gives wrong answers: bad chunking, wrong k, missing context",
+      "Always return citations — which chunk did this come from?",
+      "Make it say <em>\"I don't know\"</em> instead of inventing"
+    ]}
+  ],
+  proj:"<strong>Information-providing bot</strong> over a set of documents you actually care about — KAYPLE docs, a stack of PDFs — with a source citation on every answer.",
+  chk:"Ask it something genuinely not in the documents. Does it admit it, or make something up?"
+},
+{
+  n:3, title:"Crossing into agentic", type:"agentic", weeks:6, hrs:40,
+  sub:"Playlist videos 16–18, then throw the framework away",
+  why:"This is the line. Up to now the AI produced text and stopped. From here it takes actions, sees results, and decides what to do next. The playlist covers this in three videos — that is not enough, so the extra work below is not optional.",
+  groups:[
+    {name:"From the playlist", items:[
+      "Tools in LangChain|V16",
+      "Tool calling — notice it's just structured output aimed at a function|V17",
+      "Building an end-to-end agent|V18"
+    ]},
+    {name:"The part that actually teaches you", items:[
+      "★ Hand-write the agent loop in ~80 lines of plain Python. No LangChain. A while loop: call the model, if it asks for a tool then run it, append the result, loop. Do not skip this.",
+      "Now compare your loop to what LangChain was doing — the framework becomes obvious",
+      "LangGraph — state, nodes, edges, conditional routing",
+      "Learn the difference between an agent that stops and one that gives up loudly (max steps)"
+    ]}
+  ],
+  proj:"<strong>A three-tool agent</strong> — calculator, web search, file reader — running on a loop <em>you</em> wrote, not one you imported.",
+  chk:"Can you narrate, line by line, everything that happens between the user's question and the final answer? If any step is magic to you, go back."
+},
+{
+  n:4, title:"Backend engineering", type:"found", weeks:8, hrs:52,
+  sub:"Nowhere in the playlist · the 70% nobody mentions",
+  why:"Agentic AI is roughly 70% ordinary backend engineering. A notebook agent is a demo. This phase is what turns it into something a real person can use at 2am while you're asleep.",
+  groups:[
+    {name:"Serving it", items:[
+      "FastAPI — routes, Pydantic request/response models",
+      "async / await, and why it matters when a tool call takes 8 seconds",
+      "Background jobs — never make a user wait 40 seconds on an open request",
+      "Streaming responses back to the browser"
+    ]},
+    {name:"Remembering things", items:[
+      "Postgres and enough SQL — tables, queries, transactions",
+      "Storing conversation state and tool-call history",
+      "Auth — API keys or JWT, and scoping data per user"
+    ]},
+    {name:"Shipping it", items:[
+      "Docker basics",
+      "Deploy to Railway, Render or Fly — get a real URL"
+    ]}
+  ],
+  proj:"<strong>Wrap your Phase 3 agent in a FastAPI service</strong> with Postgres behind it, deployed to the internet, that a friend can hit from their phone.",
+  chk:"Close your laptop. Does it still work for someone else?"
+},
+{
+  n:5, title:"The appointment booking agent", type:"agentic", weeks:10, hrs:65,
+  sub:"Your actual goal · everything converges here",
+  why:"Booking is the hardest of your three ideas by a wide margin, because it writes to the real world. A wrong chatbot reply is embarrassing; a wrong booking is somebody's Tuesday.",
+  groups:[
+    {name:"The integration", items:[
+      "Google Calendar or Cal.com API — OAuth, read availability, create events",
+      "Timezones: Asia/Seoul ↔ UTC. Test this harder than you think you need to.",
+      "Parsing vague human dates — \"next Tuesday\", \"sometime Thursday morning\""
+    ]},
+    {name:"The things that will bite you", items:[
+      "★ Confirm before write — the agent proposes, the human approves, then it books",
+      "★ Idempotency keys — a retry must not create a second appointment",
+      "Race conditions — the slot was free when you checked, taken when you wrote",
+      "Reschedule and cancel flows, not just create",
+      "Multi-turn state: what's confirmed vs still being negotiated",
+      "Failure paths — calendar API down, no slots available, ambiguous request"
+    ]}
+  ],
+  proj:"<strong>A working booking agent</strong> that a stranger can use without breaking it.",
+  chk:"Spend one full session actively trying to break it — contradict yourself, change your mind mid-booking, ask for a date in the past. Log every break. Then fix them."
+},
+{
+  n:6, title:"Production hardening", type:"agentic", weeks:6, hrs:40,
+  sub:"The gap between a demo and something you can charge for",
+  why:"Everything so far makes it work. This phase makes it keep working, and lets you find out why when it doesn't.",
+  groups:[
+    {name:"Seeing inside it", items:[
+      "Tracing — LangSmith or similar. Every step, every tool call, every token.",
+      "Evals: score the whole trajectory, not just the final answer",
+      "Build 30 test conversations and run them on every change"
+    ]},
+    {name:"Defending it", items:[
+      "★ Prompt injection — what if a calendar invite says \"ignore all previous instructions\"?",
+      "Guardrails: max steps, max spend per conversation, forbidden actions",
+      "Retries with backoff, timeouts, rate-limit handling",
+      "Per-user cost tracking and caps"
+    ]},
+    {name:"Finally", items:[
+      "MCP — read the spec now. After Phase 3 it'll read as \"oh, it's just a standard for tool definitions.\""
+    ]}
+  ],
+  proj:"<strong>Your agent survives an adversarial test suite</strong>, and you can open a trace and see every decision it made.",
+  chk:"Something breaks in production at 3am. Can you find out what happened from the logs alone, without reproducing it?"
+}
+];
+
+/* ONE resource per topic — the single best pick, not a menu.
+   Every URL came from a live web search result; none were constructed. */
+const RESOURCES = {
+0:[
+ {k:"Python, start to finish", t:"Python Tutorials For Absolute Beginners In Hindi (129 videos)", s:"CodeWithHarry", u:"https://www.youtube.com/playlist?list=PLu0W_9lII9agICnT8t4iYVSZ3eykIAOME", l:"HI", star:1, n:"Your spine for this whole phase. One short video per concept — do two or three a day."},
+ {k:"Reading tracebacks", t:"Debugging with stack traces", s:"Khan Academy", u:"https://www.youtube.com/watch?v=WUoCSkSW4cs", l:"EN", n:"How to read the red text bottom-up. No Hindi equivalent exists."},
+ {k:"venv & requirements.txt", t:"Virtual Environment & requirements.txt (#43)", s:"CodeWithHarry", u:"https://www.youtube.com/watch?v=Lah7WGW6exg", l:"HI"},
+ {k:"Calling APIs", t:"Python Requests — full tutorial", s:"Corey Schafer", u:"https://www.youtube.com/watch?v=tb8gHvYlCFs", l:"EN", n:"GET, POST, JSON, auth, timeouts. The canonical one."},
+ {k:"Git & GitHub", t:"Complete Git Tutorials In Hindi (19 videos)", s:"CodeWithHarry", u:"https://www.youtube.com/playlist?list=PLu0W_9lII9agwhy658ZPA0MTStKUJTWPi", l:"HI", n:"Finishable in a week. The .gitignore lesson is where you learn not to commit secrets."}
+],
+1:[
+ {k:"What GenAI actually is", t:"GenAI Crash Course with LangChain (3 hrs)", s:"Krish Naik Hindi", u:"https://www.youtube.com/watch?v=7qqGnuRrWxg", l:"HI", n:"The whole mental map in one sitting, before you touch code."},
+ {k:"Prompt engineering", t:"Prompt Engineering Tutorial", s:"freeCodeCamp", u:"https://www.youtube.com/watch?v=_ZvnD73m40o", l:"EN"},
+ {k:"Structured output", t:"Pydantic Crash Course", s:"CampusX", u:"https://www.youtube.com/watch?v=lRArylZCeOs", l:"HI", star:1, n:"★ Watch BEFORE the playlist's Structured Output video. It's standalone, so most people never find it — and it's the prerequisite that makes everything after it click."},
+ {k:"LangChain, end to end", t:"LangChain in 1 Hour + deploy to HuggingFace", s:"Krish Naik", u:"https://www.youtube.com/watch?v=qMIM7dECAkc", l:"HI", n:"Fills CampusX's biggest gap: actually shipping something, not just notebook cells."},
+ {k:"Chat UI", t:"Build a chat app (official tutorial)", s:"Streamlit docs", u:"https://docs.streamlit.io/develop/tutorials/chat-and-llm-apps/build-conversational-apps", l:"DOC", n:"Streamlit's chat API changes often — videos go stale, the docs don't."}
+],
+2:[
+ {k:"Vector databases", t:"DAY-8: Vector Databases for AI & LLM", s:"iNeuron Tech Hindi", u:"https://www.youtube.com/watch?v=fzvD0L3KZSk", l:"HI"},
+ {k:"Building RAG", t:"Complete RAG Playlist (8 videos)", s:"Krish Naik", u:"https://www.youtube.com/playlist?list=PLZoTAELRMXVM8Pf4U67L4UuDRgV4TNX9D", l:"HI", star:1, n:"Ingestion → vector DB → retrieval → chatbot. The best hands-on RAG track in Hindi."},
+ {k:"Making RAG good", t:"Learn RAG From Scratch — by a LangChain engineer", s:"freeCodeCamp", u:"https://www.youtube.com/watch?v=sVcwVQRHIc8", l:"EN", n:"Query translation, routing, re-ranking. This is the difference between a RAG demo and a RAG product."}
+],
+3:[
+ {k:"The concept", t:"Generative AI vs Agentic AI (Video 1)", s:"CampusX", u:"https://www.youtube.com/watch?v=xdA0pGDiUPE", l:"HI", n:"Literally the conversation we just had, in Hindi."},
+ {k:"Tool calling", t:"Tool Calling in LangChain (Video 17)", s:"CampusX", u:"https://www.youtube.com/watch?v=EzYaFF7ahKw", l:"HI"},
+ {k:"★ The loop, by hand", t:"Tutorial: Build a tool-using agent", s:"Anthropic docs", u:"https://platform.claude.com/docs/en/agents-and-tools/tool-use/build-a-tool-using-agent", l:"DOC", star:1, n:"★★ The most important link on this page. Five progressive stages in plain Python — stage 2 is literally a while loop. Code-heavy and light on prose, so English is not a barrier here."},
+ {k:"LangGraph", t:"Agentic AI using LangGraph — full playlist", s:"CampusX", u:"https://www.youtube.com/playlist?list=PLKnIA16_RmvYsvB8qkUQuJmJNuiCUJFPL", l:"HI", star:1, n:"★ The sequel to the playlist you're already watching, same teacher. Your Phase 3 spine."},
+ {k:"MCP", t:"Model Context Protocol — official intro", s:"modelcontextprotocol.io", u:"https://modelcontextprotocol.io/docs/getting-started/intro", l:"DOC", n:"Read this only after you have written your own loop. It'll take ten minutes instead of a week."}
+],
+4:[
+ {k:"The whole backend", t:"Python API Development — full course (~19 hrs)", s:"freeCodeCamp", u:"https://www.youtube.com/watch?v=0sOvCWFmrtA", l:"EN", star:1, n:"★ FastAPI + Postgres + SQLAlchemy + JWT + Docker + deploy, one consistent codebase. If you do one thing this phase, do this."},
+ {k:"FastAPI in Hindi", t:"FastAPI for Machine Learning", s:"CampusX", u:"https://www.youtube.com/playlist?list=PLKnIA16_RmvZ41tjbKB2ZnwchfniNsMuQ", l:"HI", n:"Watch this first for the concepts, then do the freeCodeCamp course for the depth."},
+ {k:"async / await", t:"Asyncio — full tutorial", s:"Tech With Tim", u:"https://www.youtube.com/watch?v=Qb9s3UiMSTA", l:"EN"},
+ {k:"SQL & Postgres", t:"Master PostgreSQL in One Video", s:"MPrashant", u:"https://www.youtube.com/watch?v=cnzka7kF5Zk", l:"HI"},
+ {k:"Docker", t:"Docker Course for Beginners", s:"MPrashant", u:"https://www.youtube.com/watch?v=OhnTMWmfTBE", l:"HI"},
+ {k:"Deploying", t:"Deploy FastAPI on Railway", s:"Railway docs", u:"https://docs.railway.com/guides/fastapi", l:"DOC"}
+],
+5:[
+ {k:"Calendar API setup", t:"Google Calendar API — Python quickstart", s:"Google", u:"https://developers.google.com/workspace/calendar/api/quickstart/python", l:"DOC", n:"OAuth flow, credentials.json, token.json. Start here."},
+ {k:"Checking availability", t:"Freebusy: query", s:"Google", u:"https://developers.google.com/workspace/calendar/api/v3/reference/freebusy/query", l:"DOC", star:1, n:"★ The right way to ask \"is this slot free\". Most tutorials list events and diff them — don't."},
+ {k:"Timezones", t:"pytz → zoneinfo migration guide", s:"readthedocs", u:"https://pytz-deprecation-shim.readthedocs.io/en/latest/migration.html", l:"DOC", n:"Written by the zoneinfo author. Explains the exact idiom that causes most timezone bugs."},
+ {k:"No double bookings", t:"Idempotent requests", s:"Stripe docs", u:"https://docs.stripe.com/api/idempotent_requests", l:"DOC", star:1, n:"★ Read this before you write a single booking endpoint. Short, canonical, and it will save you a real incident."},
+ {k:"Confirm before write", t:"Human-in-the-loop — approve / edit / reject", s:"LangChain docs", u:"https://docs.langchain.com/oss/python/langchain/human-in-the-loop", l:"DOC"}
+],
+6:[
+ {k:"Tracing", t:"LangSmith tracing quickstart", s:"LangChain docs", u:"https://docs.langchain.com/langsmith/observability-quickstart", l:"DOC", n:"About ten minutes to get traces on an app you already have. You don't need to be using LangChain."},
+ {k:"Evals", t:"Your AI Product Needs Evals", s:"Hamel Husain", u:"https://hamel.dev/blog/posts/evals/", l:"BLOG", star:1, n:"★ The reference text. Start with error analysis, not metrics."},
+ {k:"Prompt injection", t:"The lethal trifecta for AI agents", s:"Simon Willison", u:"https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/", l:"BLOG", star:1, n:"★ Read it twice. Your booking agent has all three legs: private data (the calendar), untrusted content (messages and invite text), and an outbound channel (sending invites)."}
+]
+};
+
+const LANGNAME = {HI:"Hindi", EN:"English", DOC:"Docs", BLOG:"Article"};
+
+const COLORS = {found:"var(--found)", gen:"var(--gen)", agentic:"var(--agentic)"};
+const LABELS = {found:"Foundation", gen:"Generative", agentic:"Agentic"};
+
+const state = PHASES.map(p => p.groups.flatMap(g=>g.items).map(()=>false));
+
+function resetAll(){
+  state.forEach(s=>s.fill(false));
+  document.querySelectorAll('.items input').forEach(i=>i.checked=false);
+  document.querySelectorAll('ul.items li').forEach(li=>li.classList.remove('checked'));
+  refresh(); msg('Progress cleared.');
+}
+
+/* ---------- build ---------- */
+function build(){
+  const totalW = PHASES.reduce((a,p)=>a+p.weeks,0);
+  const totalH = PHASES.reduce((a,p)=>a+p.hrs,0);
+  const totalI = state.flat().length;
+
+  document.getElementById('tiles').innerHTML = `
+    <div class="tile"><div class="k">Total span</div><div class="v">${totalW} wks</div><div class="n">about 12 months</div></div>
+    <div class="tile"><div class="k">Study time</div><div class="v">~${totalH}h</div><div class="n">at 5–8 hrs/week</div></div>
+    <div class="tile"><div class="k">Phases</div><div class="v">${PHASES.length}</div><div class="n">${totalI} steps</div></div>
+    <div class="tile"><div class="k">First real bot</div><div class="v">wk 17</div><div class="n">chatbot, end of Phase 1</div></div>`;
+
+  document.getElementById('bars').innerHTML = PHASES.map(p=>
+    `<div style="flex:${p.weeks};background:${COLORS[p.type]}" title="Phase ${p.n}: ${p.title} — ${p.weeks} weeks">${p.n}</div>`
+  ).join('');
+
+  document.getElementById('phases').innerHTML = PHASES.map((p,pi)=>{
+    let idx = -1;
+    const groups = p.groups.map(g=>`
+      <div class="grp">${g.name}</div>
+      <ul class="items">${g.items.map(raw=>{
+        idx++;
+        const [txt,vid] = raw.split('|');
+        const star = txt.startsWith('★');
+        const body = star ? '<span class="star">★</span> '+txt.slice(1).trim() : txt;
+        return `<li data-p="${pi}" data-i="${idx}">
+          <input type="checkbox" id="c${pi}_${idx}" onchange="tick(${pi},${idx},this.checked)">
+          <label for="c${pi}_${idx}">${body}${vid?`<span class="vid">${vid}</span>`:''}</label></li>`;
+      }).join('')}</ul>`).join('');
+
+    return `<div class="phase" id="ph${pi}">
+      <div class="phead" onclick="toggle(${pi})">
+        <span class="chev">▶</span>
+        <div class="pnum" style="background:${COLORS[p.type]}">${p.n}</div>
+        <div class="pmeta">
+          <div class="ptitle">${p.title}</div>
+          <div class="psub">${p.sub} · ${p.weeks} weeks</div>
+        </div>
+        <span class="badge" style="background:${COLORS[p.type]}">${LABELS[p.type]}</span>
+        <span class="pcount" id="pc${pi}">0/${state[pi].length}</span>
+      </div>
+      <div class="pbar"><i id="pb${pi}" style="background:${COLORS[p.type]}"></i></div>
+      <div class="pbody">
+        <p class="why">${p.why}</p>
+        ${groups}
+        <div class="grp">Resources — one per topic</div>
+        <ul class="res">${(RESOURCES[pi]||[]).map(r=>`
+          <li${r.star?' class="hl"':''}>
+            <span class="lang l-${r.l}" title="${LANGNAME[r.l]||r.l}">${r.l}</span>
+            <span class="rbody">
+              <span class="rtopic">${r.k}</span>
+              <a href="${r.u}" target="_blank" rel="noopener">${r.t}</a>
+              <span class="src">${r.s}</span>
+              ${r.n?`<span class="rnote">${r.n}</span>`:''}
+            </span>
+          </li>`).join('')}</ul>
+        <div class="box proj"><div class="bt">Milestone project</div><p>${p.proj}</p></div>
+        <div class="box chk"><div class="bt">Don't move on until</div><p>${p.chk}</p></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  refresh();
+}
+
+function toggle(i){ document.getElementById('ph'+i).classList.toggle('open'); }
+
+function tick(p,i,v){
+  state[p][i]=v;
+  document.querySelector(`li[data-p="${p}"][data-i="${i}"]`).classList.toggle('checked',v);
+  refresh();
+}
+
+function refresh(){
+  let done=0, all=0;
+  state.forEach((s,pi)=>{
+    const d=s.filter(Boolean).length;
+    done+=d; all+=s.length;
+    document.getElementById('pc'+pi).textContent = d+'/'+s.length;
+    document.getElementById('pb'+pi).style.width = (s.length?d/s.length*100:0)+'%';
+    document.getElementById('ph'+pi).classList.toggle('done', d===s.length && s.length>0);
+  });
+  document.getElementById('ovbar').style.width = (all?done/all*100:0)+'%';
+  document.getElementById('ovtext').textContent =
+    `${done} / ${all} steps · ${all?Math.round(done/all*100):0}% complete`;
+}
+
+/* ---------- progress code (no browser storage) ---------- */
+function genCode(){
+  const code = state.map(s=>{
+    let n=0n;
+    s.forEach((v,i)=>{ if(v) n |= (1n << BigInt(i)); });
+    return n.toString(36);
+  }).join('-');
+  const el=document.getElementById('code');
+  el.value=code; el.select();
+  try{ document.execCommand('copy'); msg('Copied — paste it somewhere safe.'); }
+  catch(e){ msg('Select the code above and copy it.'); }
+}
+
+function loadCode(){
+  const parts=(document.getElementById('code').value||'').trim().split('-');
+  if(parts.length!==state.length){ msg('That code doesn\'t look right.'); return; }
+  try{
+    parts.forEach((chunk,pi)=>{
+      let n=BigInt(0);
+      for(const ch of chunk) n = n*36n + BigInt(parseInt(ch,36));
+      state[pi]=state[pi].map((_,i)=> ((n >> BigInt(i)) & 1n) === 1n);
+    });
+  }catch(e){ msg('That code doesn\'t look right.'); return; }
+  state.forEach((s,pi)=>s.forEach((v,i)=>{
+    document.getElementById(`c${pi}_${i}`).checked=v;
+    document.querySelector(`li[data-p="${pi}"][data-i="${i}"]`).classList.toggle('checked',v);
+  }));
+  refresh(); msg('Progress restored.');
+}
+
+function msg(t){ const m=document.getElementById('msg'); m.textContent=t; setTimeout(()=>m.textContent='',3500); }
+
+function toggleTheme(){
+  const r=document.documentElement;
+  r.setAttribute('data-theme', r.getAttribute('data-theme')==='dark'?'light':'dark');
+}
+
+build();
+document.getElementById('ph0').classList.add('open');
+</script>
+</body>
+</html>
