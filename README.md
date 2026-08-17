@@ -29,11 +29,8 @@ deployment, idempotency, race conditions, timezones, tracing, evals, prompt-inje
 defence, and cost caps. Roughly two-thirds of what the booking agent actually needs sits
 outside the playlist.
 
-**Accounts for language.** Hindi resources carry you through Phase 4 — more than half the
-roadmap — across CodeWithHarry, CampusX, Krish Naik Hindi, iNeuron Tech Hindi and
-MPrashant. English becomes unavoidable for Phases 5–6, and the page suggests a tactic for
-that: watch the Hindi video first for the concept, then read the English docs for the exact
-API.
+**Tags every resource by language and type.** Each entry is marked Hindi, English, Docs or
+Article, so you can see at a glance what you're about to open.
 
 ## The seven phases
 
