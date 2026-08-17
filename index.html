@@ -276,9 +276,9 @@ footer a{color:var(--text-secondary)}
 
 <div class="save">
   <h3>Save your progress</h3>
-  <p>Artifacts can't use browser storage, so this page keeps progress only while it's open.
-  Copy the code below and keep it somewhere &mdash; paste it back in later to restore your checkmarks.
-  <em>(The Vercel-ready version saves automatically.)</em></p>
+  <p>Your checkmarks save automatically in this browser &mdash; close the tab and they'll be
+  waiting when you come back. To carry progress to another browser or device, copy the code
+  below and paste it in there, then hit Restore.</p>
   <div class="saverow">
     <input id="code" placeholder="your progress code appears here" spellcheck="false">
     <button onclick="genCode()">Copy code</button>
@@ -520,7 +520,7 @@ function resetAll(){
   state.forEach(s=>s.fill(false));
   document.querySelectorAll('.items input').forEach(i=>i.checked=false);
   document.querySelectorAll('ul.items li').forEach(li=>li.classList.remove('checked'));
-  refresh(); msg('Progress cleared.');
+  save(); refresh(); msg('Progress cleared.');
 }
 
 /* ---------- build ---------- */
@@ -593,7 +593,7 @@ function toggle(i){ document.getElementById('ph'+i).classList.toggle('open'); }
 function tick(p,i,v){
   state[p][i]=v;
   document.querySelector(`li[data-p="${p}"][data-i="${i}"]`).classList.toggle('checked',v);
-  refresh();
+  save(); refresh();
 }
 
 function refresh(){
@@ -610,34 +610,68 @@ function refresh(){
     `${done} / ${all} steps · ${all?Math.round(done/all*100):0}% complete`;
 }
 
-/* ---------- progress code (no browser storage) ---------- */
-function genCode(){
-  const code = state.map(s=>{
+/* ---------- progress code + browser storage ---------- */
+const STORE_KEY = 'genai-roadmap-progress';
+
+function encodeState(){
+  return state.map(s=>{
     let n=0n;
     s.forEach((v,i)=>{ if(v) n |= (1n << BigInt(i)); });
     return n.toString(36);
   }).join('-');
+}
+
+/* Writes into state. Returns false (leaving state untouched) if the code is malformed. */
+function decodeInto(code){
+  const parts=(code||'').trim().split('-');
+  if(parts.length!==state.length) return false;
+  const next=[];
+  try{
+    parts.forEach((chunk,pi)=>{
+      if(!/^[0-9a-z]+$/.test(chunk)) throw new Error('bad chunk');
+      let n=BigInt(0);
+      for(const ch of chunk) n = n*36n + BigInt(parseInt(ch,36));
+      next[pi]=state[pi].map((_,i)=> ((n >> BigInt(i)) & 1n) === 1n);
+    });
+  }catch(e){ return false; }
+  next.forEach((s,pi)=>{ state[pi]=s; });
+  return true;
+}
+
+function syncDOM(){
+  state.forEach((s,pi)=>s.forEach((v,i)=>{
+    const box=document.getElementById(`c${pi}_${i}`);
+    if(box) box.checked=v;
+    const li=document.querySelector(`li[data-p="${pi}"][data-i="${i}"]`);
+    if(li) li.classList.toggle('checked',v);
+  }));
+}
+
+/* localStorage throws in private mode and when the origin has storage disabled —
+   the page still works, it just stops remembering. */
+function save(){
+  try{ localStorage.setItem(STORE_KEY, encodeState()); }catch(e){}
+}
+
+function restore(){
+  let code=null;
+  try{ code=localStorage.getItem(STORE_KEY); }catch(e){ return; }
+  if(!code) return;
+  if(decodeInto(code)) syncDOM();
+}
+
+function genCode(){
   const el=document.getElementById('code');
-  el.value=code; el.select();
+  el.value=encodeState(); el.select();
   try{ document.execCommand('copy'); msg('Copied — paste it somewhere safe.'); }
   catch(e){ msg('Select the code above and copy it.'); }
 }
 
 function loadCode(){
-  const parts=(document.getElementById('code').value||'').trim().split('-');
-  if(parts.length!==state.length){ msg('That code doesn\'t look right.'); return; }
-  try{
-    parts.forEach((chunk,pi)=>{
-      let n=BigInt(0);
-      for(const ch of chunk) n = n*36n + BigInt(parseInt(ch,36));
-      state[pi]=state[pi].map((_,i)=> ((n >> BigInt(i)) & 1n) === 1n);
-    });
-  }catch(e){ msg('That code doesn\'t look right.'); return; }
-  state.forEach((s,pi)=>s.forEach((v,i)=>{
-    document.getElementById(`c${pi}_${i}`).checked=v;
-    document.querySelector(`li[data-p="${pi}"][data-i="${i}"]`).classList.toggle('checked',v);
-  }));
-  refresh(); msg('Progress restored.');
+  if(!decodeInto(document.getElementById('code').value)){
+    msg('That code doesn\'t look right.'); return;
+  }
+  syncDOM(); save(); refresh(); msg('Progress restored.');
 }
 
 function msg(t){ const m=document.getElementById('msg'); m.textContent=t; setTimeout(()=>m.textContent='',3500); }
@@ -648,6 +682,8 @@ function toggleTheme(){
 }
 
 build();
+restore();
+refresh();
 document.getElementById('ph0').classList.add('open');
 </script>
 </body>
